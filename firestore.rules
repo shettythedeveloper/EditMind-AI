@@ -1,0 +1,180 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAspectRatio(val) {
+      return val is string && val in ['9:16', '16:9', '1:1'];
+    }
+
+    function isValidResolution(val) {
+      return val is string && val in ['720p', '1080p', '4K'];
+    }
+
+    function isValidProject(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.mode is string && data.mode in ['MANUAL', 'AI_PHOTO', 'AI_PHOTO_TO_VIDEO', 'AI_QA_CREATOR', 'AI_VIDEO_REEDIT'] &&
+        data.mediaType is string && data.mediaType in ['PHOTO', 'VIDEO'] &&
+        isValidAspectRatio(data.aspectRatio) &&
+        isValidResolution(data.resolution) &&
+        data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 3600 &&
+        data.filterPreset is string && data.filterPreset.size() <= 64 &&
+        data.status is string && data.status in ['DRAFT', 'READY', 'EXPORTED'] &&
+        (!('summary' in data) || (data.summary is string && data.summary.size() <= 1000)) &&
+        (!('aiPlanText' in data) || (data.aiPlanText is string && data.aiPlanText.size() <= 8000)) &&
+        (!('musicTrack' in data) || (data.musicTrack is string && data.musicTrack.size() <= 120)) &&
+        (!('demoUsed' in data) || data.demoUsed is bool) &&
+        (!('qaPurpose' in data) || (data.qaPurpose is string && data.qaPurpose.size() <= 120)) &&
+        (!('qaAudience' in data) || (data.qaAudience is string && data.qaAudience.size() <= 120)) &&
+        (!('qaMood' in data) || (data.qaMood is string && data.qaMood.size() <= 120)) &&
+        (!('mediaCount' in data) || (data.mediaCount is int && data.mediaCount >= 0 && data.mediaCount <= 100)) &&
+        (!('brightness' in data) || (data.brightness is number && data.brightness >= -1.0 && data.brightness <= 1.0)) &&
+        (!('contrast' in data) || (data.contrast is number && data.contrast >= 0.5 && data.contrast <= 2.0)) &&
+        (!('saturation' in data) || (data.saturation is number && data.saturation >= 0.0 && data.saturation <= 2.0)) &&
+        (!('thumbnailKey' in data) || (data.thumbnailKey is string && data.thumbnailKey.size() <= 200)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomTemplate(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        data.sourceType is string && data.sourceType in ['JSON', 'XML', 'LINK', 'CUSTOM'] &&
+        isValidAspectRatio(data.aspectRatio) &&
+        data.durationSeconds is int && data.durationSeconds >= 1 && data.durationSeconds <= 600 &&
+        data.filterPreset is string && data.filterPreset.size() <= 64 &&
+        data.transitionStyle is string && data.transitionStyle.size() <= 64 &&
+        (!('musicMood' in data) || (data.musicMood is string && data.musicMood.size() <= 80)) &&
+        (!('sourceReference' in data) || (data.sourceReference is string && data.sourceReference.size() <= 500)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserPreference(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        isValidAspectRatio(data.defaultAspectRatio) &&
+        isValidResolution(data.defaultResolution) &&
+        data.autoCaptionsEnabled is bool &&
+        data.watermarkFree is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidExportRecord(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 120 &&
+        data.format is string && data.format in ['MP4', 'WebM', 'PNG', 'JPG'] &&
+        isValidResolution(data.resolution) &&
+        isValidAspectRatio(data.aspectRatio) &&
+        (!('savedUri' in data) || (data.savedUri is string && data.savedUri.size() <= 500)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow create: if isOwner(userId) &&
+        isValidId(projectId) &&
+        incoming().keys().hasAll(['userId', 'title', 'mode', 'mediaType', 'aspectRatio', 'resolution', 'durationSeconds', 'filterPreset', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'userId', 'title', 'mode', 'mediaType', 'aspectRatio', 'resolution',
+          'durationSeconds', 'filterPreset', 'status', 'summary', 'aiPlanText',
+          'musicTrack', 'demoUsed', 'qaPurpose', 'qaAudience', 'qaMood',
+          'mediaCount', 'brightness', 'contrast', 'saturation', 'thumbnailKey',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidProject(incoming());
+      allow update: if isOwner(userId) &&
+        isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'aspectRatio', 'resolution', 'durationSeconds', 'filterPreset',
+          'status', 'summary', 'aiPlanText', 'musicTrack', 'demoUsed',
+          'brightness', 'contrast', 'saturation', 'thumbnailKey', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(projectId);
+    }
+
+    match /users/{userId}/custom_templates/{templateId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(templateId);
+      allow create: if isOwner(userId) &&
+        isValidId(templateId) &&
+        incoming().keys().hasAll(['userId', 'name', 'category', 'sourceType', 'aspectRatio', 'durationSeconds', 'filterPreset', 'transitionStyle', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'userId', 'name', 'category', 'sourceType', 'aspectRatio',
+          'durationSeconds', 'filterPreset', 'transitionStyle', 'musicMood',
+          'sourceReference', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidCustomTemplate(incoming());
+      allow update: if isOwner(userId) &&
+        isValidId(templateId) &&
+        isValidCustomTemplate(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'aspectRatio', 'durationSeconds',
+          'filterPreset', 'transitionStyle', 'musicMood', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(templateId);
+    }
+
+    match /users/{userId}/preferences/{prefId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(prefId);
+      allow create: if isOwner(userId) &&
+        isValidId(prefId) &&
+        incoming().keys().hasAll(['userId', 'defaultAspectRatio', 'defaultResolution', 'autoCaptionsEnabled', 'watermarkFree', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'defaultAspectRatio', 'defaultResolution', 'autoCaptionsEnabled', 'watermarkFree', 'createdAt', 'updatedAt']) &&
+        isValidUserPreference(incoming());
+      allow update: if isOwner(userId) &&
+        isValidId(prefId) &&
+        isValidUserPreference(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'defaultAspectRatio', 'defaultResolution', 'autoCaptionsEnabled', 'watermarkFree', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(prefId);
+    }
+
+    match /users/{userId}/export_history/{exportId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(exportId);
+      allow create: if isOwner(userId) &&
+        isValidId(exportId) &&
+        incoming().keys().hasAll(['userId', 'projectTitle', 'format', 'resolution', 'aspectRatio', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'projectTitle', 'format', 'resolution', 'aspectRatio', 'savedUri', 'createdAt']) &&
+        isValidExportRecord(incoming());
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(exportId);
+    }
+  }
+}

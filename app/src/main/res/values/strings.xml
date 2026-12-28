@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">EditFlow AI</string>
+    <string name="tagline">Studio-grade AI &amp; manual video and photo editor</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_manual">Studio</string>
+    <string name="nav_ai">AI Edit</string>
+    <string name="nav_templates">Templates</string>
+    <string name="nav_projects">Projects</string>
+    <string name="export_watermark_free">Watermark-free export</string>
+    <string name="cd_app_logo">EditFlow AI logo</string>
+    <string name="cd_hero_banner">EditFlow AI studio banner</string>
+    <string name="cd_preview_canvas">Media editing preview canvas</string>
+    <string name="cd_add_media">Add media from device</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_play_pause">Play or pause preview</string>
+    <string name="cd_undo">Undo last action</string>
+    <string name="cd_redo">Redo action</string>
+    <string name="cd_export">Export project</string>
+    <string name="cd_delete">Delete item</string>
+</resources>

@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A user's saved manual or AI-assisted video/photo editing project, draft, or Q&A creator input.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the project owner." },
+        "title": { "type": "string", "description": "Display title of the project (1..120 chars)." },
+        "mode": {
+          "type": "string",
+          "enum": ["MANUAL", "AI_PHOTO", "AI_PHOTO_TO_VIDEO", "AI_QA_CREATOR", "AI_VIDEO_REEDIT"],
+          "description": "Editing workflow mode."
+        },
+        "mediaType": { "type": "string", "enum": ["PHOTO", "VIDEO"], "description": "Primary output type." },
+        "aspectRatio": { "type": "string", "enum": ["9:16", "16:9", "1:1"], "description": "Target canvas ratio." },
+        "resolution": { "type": "string", "enum": ["720p", "1080p", "4K"], "description": "Target export resolution." },
+        "durationSeconds": { "type": "integer", "description": "Timeline or output duration in seconds (0..3600)." },
+        "filterPreset": { "type": "string", "description": "Applied color filter or grading preset name." },
+        "status": { "type": "string", "enum": ["DRAFT", "READY", "EXPORTED"], "description": "Project workflow status." },
+        "summary": { "type": "string", "description": "Short project summary or description." },
+        "aiPlanText": { "type": "string", "description": "Gemini-generated edit plan, style match notes, or captions." },
+        "musicTrack": { "type": "string", "description": "Selected soundtrack title or mood." },
+        "demoUsed": { "type": "boolean", "description": "Whether a demo reference photo or video was matched." },
+        "qaPurpose": { "type": "string", "description": "Guided Q&A purpose answer." },
+        "qaAudience": { "type": "string", "description": "Guided Q&A target audience answer." },
+        "qaMood": { "type": "string", "description": "Guided Q&A mood or message answer." },
+        "mediaCount": { "type": "integer", "description": "Count of clips or photos in the project (0..100)." },
+        "brightness": { "type": "number", "description": "Brightness adjustment (-1.0..1.0)." },
+        "contrast": { "type": "number", "description": "Contrast adjustment (0.5..2.0)." },
+        "saturation": { "type": "number", "description": "Saturation adjustment (0.0..2.0)." },
+        "thumbnailKey": { "type": "string", "description": "Local visual key or media label (no raw binaries)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "mode", "mediaType", "aspectRatio", "resolution", "durationSeconds", "filterPreset", "status", "createdAt", "updatedAt"]
+    },
+    "CustomTemplate": {
+      "title": "CustomTemplate",
+      "description": "User-imported external template (JSON, XML, share link) or saved custom editing preset.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the template owner." },
+        "name": { "type": "string", "description": "Template name (1..100 chars)." },
+        "category": { "type": "string", "description": "Template category (e.g., Reels, Travel, Cinematic)." },
+        "sourceType": { "type": "string", "enum": ["JSON", "XML", "LINK", "CUSTOM"], "description": "Import source format." },
+        "aspectRatio": { "type": "string", "enum": ["9:16", "16:9", "1:1"], "description": "Template aspect ratio." },
+        "durationSeconds": { "type": "integer", "description": "Template duration in seconds (1..600)." },
+        "filterPreset": { "type": "string", "description": "Color grade preset." },
+        "transitionStyle": { "type": "string", "description": "Transition effect style." },
+        "musicMood": { "type": "string", "description": "Recommended music mood." },
+        "sourceReference": { "type": "string", "description": "Imported filename or link URL." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "category", "sourceType", "aspectRatio", "durationSeconds", "filterPreset", "transitionStyle", "createdAt", "updatedAt"]
+    },
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "Synced studio preferences for a user account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "defaultAspectRatio": { "type": "string", "enum": ["9:16", "16:9", "1:1"], "description": "Default export ratio." },
+        "defaultResolution": { "type": "string", "enum": ["720p", "1080p", "4K"], "description": "Default export resolution." },
+        "autoCaptionsEnabled": { "type": "boolean", "description": "Whether AI auto-captions default to enabled." },
+        "watermarkFree": { "type": "boolean", "description": "Always watermark-free output preference." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "defaultAspectRatio", "defaultResolution", "autoCaptionsEnabled", "watermarkFree", "createdAt", "updatedAt"]
+    },
+    "ExportRecord": {
+      "title": "ExportRecord",
+      "description": "Metadata record of an exported photo or video.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "projectTitle": { "type": "string", "description": "Title of the exported project." },
+        "format": { "type": "string", "enum": ["MP4", "WebM", "PNG", "JPG"], "description": "Output container format." },
+        "resolution": { "type": "string", "enum": ["720p", "1080p", "4K"], "description": "Export resolution." },
+        "aspectRatio": { "type": "string", "enum": ["9:16", "16:9", "1:1"], "description": "Export aspect ratio." },
+        "savedUri": { "type": "string", "description": "Saved device MediaStore URI or summary label." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "projectTitle", "format", "resolution", "aspectRatio", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "Project" },
+      "description": "Private per-user saved editing projects, drafts, and AI workflow results."
+    },
+    "/users/{userId}/custom_templates/{templateId}": {
+      "schema": { "$ref": "CustomTemplate" },
+      "description": "Private per-user imported and custom templates."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "UserPreference" },
+      "description": "Private per-user synced studio preferences."
+    },
+    "/users/{userId}/export_history/{exportId}": {
+      "schema": { "$ref": "ExportRecord" },
+      "description": "Private per-user exported media metadata history."
+    }
+  }
+}

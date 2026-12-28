@@ -1,0 +1,6 @@
+{
+  "name": "EditFlow AI",
+  "description": "Mobile-first AI and manual video/photo editing studio with multi-track timeline, 100+ templates, Gemini style matching, guided Q&A creator, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
